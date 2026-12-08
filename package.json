@@ -1,0 +1,69 @@
+{
+  "name": "@goldenswords/bool",
+  "version": "0.0.0",
+  "description": "Pure TypeScript cubic Bezier boolean operations with curve-preserving output.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist-lib/index.js",
+  "module": "./dist-lib/index.js",
+  "types": "./dist-lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist-lib/index.d.ts",
+      "import": "./dist-lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist-lib",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lh2432556082-coder/-l-bool.git"
+  },
+  "homepage": "https://github.com/lh2432556082-coder/-l-bool#readme",
+  "bugs": {
+    "url": "https://github.com/lh2432556082-coder/-l-bool/issues"
+  },
+  "keywords": [
+    "bezier",
+    "boolean",
+    "geometry",
+    "typescript",
+    "union",
+    "intersection"
+  ],
+  "scripts": {
+    "prepack": "npm test && npm run build:lib",
+    "pack:check": "npm pack --dry-run",
+    "publish:lib": "npm publish --access public",
+    "bench": "node benchmarks/boolean.bench.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build:lib": "tsc -p tsconfig.lib.json",
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vue": "^3.5.46",
+    "@types/node": "^26.6.6",
+    "@vitejs/devtools": "^0.8.3",
+    "@vitejs/devtools-rolldown": "^0.8.3",
+    "@vitejs/devtools-vite": "^0.8.3",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "@vue/tsconfig": "^0.9.1",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.0",
+    "vue-tsc": "^3.3.14"
+  }
+}
