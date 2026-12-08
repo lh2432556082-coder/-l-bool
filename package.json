@@ -1,6 +1,6 @@
 {
   "name": "@goldenswords/bool",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Pure TypeScript cubic Bezier boolean operations with curve-preserving output.",
   "license": "Apache-2.0",
   "type": "module",

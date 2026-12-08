@@ -36,6 +36,54 @@ const area = shape => Math.abs(shape.reduce((sum,ring) => sum+ring.reduce((s,n,i
   },0);
 },0),0));
 const near=(a,b,tol=1e-4)=>assert.ok(Math.abs(a-b)<tol,`${a} != ${b}`);
+/** 反转整条轮廓的顺序并交换入柄/出柄；相对向量无需取负，几何轨迹保持不变。 */
+const reverseShape=shape=>shape.map(ring=>ring.slice().reverse().map(n=>({
+  point:{...n.point},handleIn:{...n.handleOut},handleOut:{...n.handleIn},
+})));
+
+test('正向圆与反向圆：相交、包含、相切、不相交时四种运算与方向无关',()=>{
+  const a=circle(0,0,100);
+  for(const b of [circle(100,0,100),circle(15,0,40),circle(200,0,100),circle(300,0,70)]) {
+    for(const op of ['UNION','INTERSECT','SUBTRACT','EXCLUDE']) {
+      const expected=lib.booleanBezier(a,b,op);
+      for(const [left,right] of [[reverseShape(a),b],[a,reverseShape(b)],[reverseShape(a),reverseShape(b)]]) {
+        const actual=lib.booleanBezier(left,right,op);
+        assert.equal(actual.length,expected.length,op);
+        near(area(actual),area(expected),.01);
+      }
+    }
+  }
+  assert.equal(lib.inspectBezier(a,reverseShape(circle(100,0,100))).intersections.length,2);
+});
+
+test('同一个圆正反向完全重合：并/交得到原圆，差/排除为空',()=>{
+  const a=circle(0,0,100),b=reverseShape(a);
+  const copy=JSON.stringify([a,b]);
+  for(const op of ['UNION','INTERSECT']) {
+    const result=lib.booleanBezier(a,b,op);
+    assert.equal(result.length,1);near(area(result),area(a),.01);
+  }
+  assert.deepEqual(lib.subtract(a,b),[]);
+  assert.deepEqual(lib.exclude(a,b),[]);
+  assert.equal(JSON.stringify([a,b]),copy);
+  // 放在同一复合图形中属于 even-odd 填充：重复轮廓覆盖两次，内部会抵消。
+  assert.deepEqual(lib.normalizeBezier([...a,...b]),[]);
+});
+
+test('反转圆形后每条三次曲线轨迹不变，参数方向相反',()=>{
+  const ring=circle(0,0,100)[0],reversed=reverseShape([ring])[0];
+  const controls=(a,b)=>[a.point,{x:a.point.x+a.handleOut.x,y:a.point.y+a.handleOut.y},
+    {x:b.point.x+b.handleIn.x,y:b.point.y+b.handleIn.y},b.point];
+  for(let i=0;i<ring.length;i++) {
+    const a=ring[i],b=ring[(i+1)%ring.length];
+    const j=reversed.findIndex(n=>n.point.x===b.point.x&&n.point.y===b.point.y);
+    for(const t of [0,.2,.5,.8,1]) {
+      const p=lib.evaluateCubic(controls(a,b),t);
+      const q=lib.evaluateCubic(controls(reversed[j],reversed[(j+1)%ring.length]),1-t);
+      near(p.x,q.x,1e-10);near(p.y,q.y,1e-10);
+    }
+  }
+});
 test('交叉矩形的四种运算',()=>{
   const a=rect(0,0,10,10),b=rect(5,5,10,10);
   for(const [op,expected] of [['UNION',175],['INTERSECT',25],['SUBTRACT',75],['EXCLUDE',150]])
