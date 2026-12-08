@@ -17,6 +17,7 @@
   "files": [
     "dist-lib",
     "README.md",
+    "docs/images",
     "LICENSE"
   ],
   "sideEffects": false,
